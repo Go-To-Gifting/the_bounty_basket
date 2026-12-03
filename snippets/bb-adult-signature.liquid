@@ -54,7 +54,13 @@ Supported variables
         <span class="product-adult-signature__label-text">
           Adult Signature Required
           <span class="product-adult-signature__required">*</span>
-          <span class="product-adult-signature__price">({{ adult_signature_price | money }})</span>
+          <span class="product-adult-signature__price">
+            {%- if adult_signature_price > 0 -%}
+              ({{ adult_signature_price | money }})
+            {%- else -%}
+              (included)
+            {%- endif -%}
+          </span>
         </span>
       </label>
       <p class="product-adult-signature__hint">Charged once per order, however many bottles. Someone 21+ must sign for delivery.</p>
