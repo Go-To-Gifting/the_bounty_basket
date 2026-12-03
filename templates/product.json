@@ -77,7 +77,7 @@
         "bb_delivery_promise": {
           "type": "bb_delivery_promise",
           "settings": {
-            "cutoff_hour_pt": 14,
+            "cutoff_hour_pt": 12,
             "transit_business_days": 5,
             "show_express_note": true,
             "accent_color": "#8e3b5a"
