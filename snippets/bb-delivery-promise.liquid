@@ -9,26 +9,26 @@ Above fold in the buy box, this is the single biggest CVR lever for a gift verti
 gift buyers have a hard deadline (birthday, anniversary, Father's Day) and need to
 know when a product will arrive before they commit.
 
-Logic:
-  * Order cutoff is 2pm PT / 5pm ET, Monday–Friday
+Logic (changed 2026-12-03 at James's request — the old ground-transit date read as
+"a week away" and was scaring off gift buyers):
+  * Express cutoff is 12pm PT / 3pm ET, Monday–Friday (block setting)
   * If ordering before cutoff on a business day → ships today
   * Otherwise → ships next business day
-  * Arrival date = ship date + transit_business_days (default 6 for conservative
-    nationwide promise — East Coast worst case)
+  * Headline promises the FASTEST arrival (Express at checkout) = ship date + 1
+    business day. Shown as "tomorrow" when that is the next calendar day,
+    otherwise as the day name (e.g. Friday orders → "Mon, Dec 7").
   * US holidays skipped
-
-Copy framing uses James's preferred "5pm EST" wording (most customers are East Coast
-even though operations are on PT).
+  * transit_business_days is no longer shown in the headline.
 
 Supported block.settings:
-  * cutoff_hour_pt        — integer (default 14 = 2pm PT = 5pm ET)
+  * cutoff_hour_pt        — integer (default 12 = 12pm PT = 3pm ET)
   * transit_business_days — integer (default 5)
   * show_express_note     — boolean (default true)
   * accent_color          — color (default #8e3b5a — Bounty berry)
 ----------------------------------------------------------------------------------------------------------------------
 {%- endcomment -%}
 
-{%- assign cutoff_hour = block.settings.cutoff_hour_pt | default: 14 -%}
+{%- assign cutoff_hour = block.settings.cutoff_hour_pt | default: 12 -%}
 {%- assign transit_days = block.settings.transit_business_days | default: 5 -%}
 {%- assign accent = block.settings.accent_color | default: '#8e3b5a' -%}
 
@@ -53,23 +53,23 @@ Supported block.settings:
     <div class="bb-delivery-promise__text">
       <span class="bb-delivery-promise__pre-cutoff" data-pre-cutoff>
         Order within <strong data-countdown>—</strong>
-        for delivery by <strong data-arrival>—</strong>
+        to get it there <strong data-arrival>tomorrow</strong>
       </span>
       <span class="bb-delivery-promise__post-cutoff" data-post-cutoff hidden>
-        Ships next business day · Delivery by <strong data-arrival-post>—</strong>
+        Order now to get it there as soon as <strong data-arrival-post>—</strong>
       </span>
     </div>
   </div>
 
   {%- if block.settings.show_express_note != false -%}
     <div class="bb-delivery-promise__subline">
-      Get it there tomorrow with Express Options
+      With Express shipping at checkout. Standard ground also available.
     </div>
   {%- endif -%}
 
   <noscript>
     <div class="bb-delivery-promise__subline">
-      Orders placed by 5pm EST ship same business day. Express options available at checkout.
+      Order by 3pm ET with Express shipping to get it there the next business day.
     </div>
   </noscript>
 </div>
@@ -84,7 +84,7 @@ Supported block.settings:
     root.dataset.bbInit = 'true';
 
     var cutoffHourPT = parseInt(root.dataset.cutoffHour, 10);
-    if (isNaN(cutoffHourPT)) cutoffHourPT = 14;
+    if (isNaN(cutoffHourPT)) cutoffHourPT = 12;
     var transitDays = parseInt(root.dataset.transitDays, 10);
     if (isNaN(transitDays)) transitDays = 5;
 
@@ -157,12 +157,21 @@ Supported block.settings:
       return days[d.getDay()] + ', ' + months[d.getMonth()] + ' ' + d.getDate();
     }
 
+    // "tomorrow" only when the fastest arrival really is the next calendar day
+    function fastestArrivalLabel(pt, arrival) {
+      var t = new Date(pt.getTime());
+      t.setHours(0, 0, 0, 0);
+      t.setDate(t.getDate() + 1);
+      return toISODateLocal(t) === toISODateLocal(arrival) ? 'tomorrow' : formatDate(arrival);
+    }
+
     function render() {
       var pt       = nowInPacific();
       var cutoff   = getCutoffToday(pt);
       var shipDate = getShipDate(pt);
-      var arrival  = addBusinessDays(shipDate, transitDays);
-      var arrivalLabel = formatDate(arrival);
+      // Fastest (Express) arrival: one business day after it ships
+      var arrival  = addBusinessDays(shipDate, 1);
+      var arrivalLabel = fastestArrivalLabel(pt, arrival);
 
       var preCutoff = isBusinessDay(pt) && pt < cutoff;
 
