@@ -48,13 +48,13 @@
         "engraved_glass_options": {
           "type": "engraved_glass",
           "settings": {
-            "open_by_default": false
+            "open_by_default": true
           }
         },
         "gift_card_options": {
           "type": "gift_card",
           "settings": {
-            "open_by_default": false
+            "open_by_default": true
           }
         },
         "adult_signature_options": {
