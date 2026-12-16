@@ -26,6 +26,15 @@
     %}
 {%- endcomment -%}
 
+{%- comment -%}
+  HOLIDAY SHUTOFF (2026-12-16, per James): picker hidden on every cart
+  surface until Christmas Day. It comes back on its own on 12/25/2026
+  (shop time zone) — no deploy needed. To bring it back early, or to turn
+  it off again later, change bb_dp_off_until (YYYYMMDD; 0 = always on).
+{%- endcomment -%}
+{%- assign bb_dp_off_until = 20261225 -%}
+{%- assign bb_dp_today = 'now' | date: '%Y%m%d' | plus: 0 -%}
+{%- if bb_dp_today >= bb_dp_off_until -%}
 <div
   class="bb-delivery-date-picker"
   data-bb-date-picker
@@ -69,3 +78,4 @@
 
 <link rel="stylesheet" href="{{ 'bb-delivery-date-picker.css' | asset_url }}">
 <script src="{{ 'bb-delivery-date-picker.js' | asset_url }}" defer></script>
+{%- endif -%}
